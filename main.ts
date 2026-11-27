@@ -89,3 +89,23 @@ process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (3 files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
+
+const meta = radar.metadata;
+process.stdout.write("\n--- Model Validation ---\n");
+process.stdout.write(meta.validation_table + "\n");
+process.stdout.write(`Surviving Terms: ${meta.surviving_terms.join(', ')}\n`);
+process.stdout.write(`Median Ratio (CV): ${meta.median_ratio_cv.toFixed(3)}\n`);
+process.stdout.write(`Median Ratio (LOO): ${meta.median_ratio_loo.toFixed(3)}\n`);
+
+process.stdout.write("\n--- Example Farm Plans ---\n");
+const p2750 = board.find(r => r.tvl_usd >= 2e9 && r.tvl_usd <= 4e9) || board.sort((a,b) => Math.abs(a.tvl_usd - 2.75e9) - Math.abs(b.tvl_usd - 2.75e9))[0];
+const p60 = board.find(r => r.tvl_usd >= 40e6 && r.tvl_usd <= 80e6) || board.sort((a,b) => Math.abs(a.tvl_usd - 60e6) - Math.abs(b.tvl_usd - 60e6))[0];
+
+if (p2750) {
+  process.stdout.write(`\nProtocol: ${p2750.name} ($${(p2750.tvl_usd / 1e9).toFixed(2)}B TVL)\n`);
+  p2750.farm_steps.forEach(s => process.stdout.write(`- ${s}\n`));
+}
+if (p60) {
+  process.stdout.write(`\nProtocol: ${p60.name} ($${(p60.tvl_usd / 1e6).toFixed(1)}M TVL)\n`);
+  p60.farm_steps.forEach(s => process.stdout.write(`- ${s}\n`));
+}
